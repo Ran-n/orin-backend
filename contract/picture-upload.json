@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/v1/account/picture",
+    "token": "<token>",
+    "png": [
+      256,
+      256
+    ]
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "username": "ran",
+      "display_name": null,
+      "created_at": "<timestamp>",
+      "picture_revision": "<integer>"
+    }
+  }
+}

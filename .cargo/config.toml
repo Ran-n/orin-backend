@@ -1,0 +1,3 @@
+[alias]
+# The test suite under cargo-llvm-cov, failing below the line gate (first measured 90.21% of lines on 2026-11-29).
+coverage = ["llvm-cov", "--locked", "--workspace", "--failure-mode", "all", "--fail-under-lines", "90", "--show-missing-lines"]

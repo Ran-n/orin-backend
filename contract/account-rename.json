@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "PATCH",
+    "path": "/v1/account",
+    "token": "<token>",
+    "body": {
+      "display_name": "Ran Hash"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "username": "ran",
+      "display_name": "Ran Hash",
+      "created_at": "<timestamp>",
+      "picture_revision": null
+    }
+  }
+}

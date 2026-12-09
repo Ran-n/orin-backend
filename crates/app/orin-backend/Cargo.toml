@@ -1,0 +1,34 @@
+[package]
+name = "orin-backend"
+description = "Orin's account service: accounts, sign-in, a profile picture and synced preferences"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+orin-backend-accounts.workspace = true
+orin-backend-api-shared.workspace = true
+orin-backend-api-accounts.workspace = true
+orin-backend-api-preferences.workspace = true
+orin-backend-api-profiles.workspace = true
+orin-backend-database.workspace = true
+orin-backend-passwords.workspace = true
+axum.workspace = true
+chrono.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+http-body-util.workspace = true
+png.workspace = true
+sqlx.workspace = true
+tower.workspace = true
+
+[lints]
+workspace = true

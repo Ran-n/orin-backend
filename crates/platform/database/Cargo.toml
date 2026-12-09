@@ -1,0 +1,22 @@
+[package]
+name = "orin-backend-database"
+description = "PostgreSQL storage: the model's stores on sqlx, and the migrations"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+orin-backend-accounts.workspace = true
+orin-backend-preferences.workspace = true
+orin-backend-profiles.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+sqlx.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

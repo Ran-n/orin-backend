@@ -1,0 +1,70 @@
+[workspace]
+resolver = "3"
+members = ["crates/*/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license-file = "LICENSE"
+authors = ["Ran# <ran.hash@proton.me>"]
+publish = false
+
+[workspace.dependencies]
+orin-backend-accounts = { path = "crates/model/accounts" }
+orin-backend-profiles = { path = "crates/model/profiles" }
+orin-backend-preferences = { path = "crates/model/preferences" }
+orin-backend-api-profiles = { path = "crates/api/profiles" }
+orin-backend-api-preferences = { path = "crates/api/preferences" }
+orin-backend-api-shared = { path = "crates/api/shared" }
+orin-backend-api-accounts = { path = "crates/api/accounts" }
+orin-backend-database = { path = "crates/platform/database" }
+orin-backend-passwords = { path = "crates/platform/passwords" }
+argon2 = { version = "0.6", default-features = false, features = ["alloc", "password-hash"] }
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio", "query"] }
+# `pure`: no C or assembly, so the Linux binaries cross-build with rust-lld alone; it hashes 32-byte secrets.
+blake3 = { version = "1.8", default-features = false, features = ["std", "pure"] }
+data-encoding = "2.11"
+png = { version = "0.18", default-features = false }
+getrandom = "0.4"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "postgres", "migrate", "macros", "chrono", "json"] }
+chrono = { version = "0.4", default-features = false, features = ["std", "clock", "serde"] }
+thiserror = "2.0"
+tokio = { version = "1.54", default-features = false, features = ["rt-multi-thread", "net", "signal", "sync", "time", "macros", "io-util", "process"] }
+tower = { version = "0.5", default-features = false, features = ["util"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "json", "env-filter", "std"] }
+proptest = "1.12"
+http-body-util = "0.1"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+# The clean-code limits; their numbers are in clippy.toml. CI runs clippy with `-D warnings`, so each fails it.
+too_many_lines = "warn"
+too_many_arguments = "warn"
+excessive_nesting = "warn"
+fn_params_excessive_bools = "warn"
+struct_excessive_bools = "warn"
+mod_module_files = "warn"
+# An exception is `#[expect(..., reason = "...")]`: `#[allow]` and any lint attribute without a reason are refused.
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+opt-level = "s"
+
+# Argon2 at OWASP's minimum takes seconds unoptimised; tests hash many passwords.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3

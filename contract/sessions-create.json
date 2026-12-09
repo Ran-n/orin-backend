@@ -1,0 +1,23 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/v1/sessions",
+    "body": {
+      "username": "ran",
+      "password": "correct horse battery",
+      "device_name": "Phone"
+    }
+  },
+  "response": {
+    "status": 201,
+    "body": {
+      "token": "<token>",
+      "account": {
+        "username": "ran",
+        "display_name": null,
+        "created_at": "<timestamp>",
+        "picture_revision": null
+      }
+    }
+  }
+}

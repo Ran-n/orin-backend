@@ -1,0 +1,72 @@
+name: Rust checks
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  service:
+    name: Service
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      ORIN_BACKEND_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust toolchain
+        run: rustup show active-toolchain
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Lint
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - name: Test
+        run: cargo test --locked --workspace
+      - name: Install coverage tool
+        run: cargo install cargo-llvm-cov --version 0.9.1 --locked
+      - name: Coverage gate
+        run: cargo coverage
+
+  scripts:
+    name: Deployment scripts and units
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install the tools the scripts use
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes shellcheck minisign b3sum
+      - name: Shellcheck
+        run: shellcheck -s sh packaging/linux/*.sh
+      - name: Check the systemd units
+        run: |
+          sudo useradd --system --no-create-home orin_backend
+          sudo install -d /opt/orin-backend/current /etc/orin-backend
+          sudo install -m 0755 /bin/true /opt/orin-backend/current/orin-backend
+          sudo install -m 0755 packaging/linux/backup.sh /opt/orin-backend/backup.sh
+          sudo touch /etc/orin-backend/env
+          systemd-analyze verify packaging/linux/orin-backend.service packaging/linux/orin-backend-backup.service packaging/linux/orin-backend-backup.timer
+      - name: Test the deployment script
+        run: sh packaging/linux/test-deploy.sh

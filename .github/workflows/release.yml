@@ -1,0 +1,71 @@
+name: Release
+
+# On a version tag: the checks, then static Linux binaries for the two server architectures, named
+# orin-backend-<version>-linux-<arch>-portable, each with a BLAKE3 .b3, in a draft release. The
+# .minisig signatures are added afterwards on the maintainer's computer with Orin's release key
+# (`orin-sign`), then the draft is published. A server has no window, so there is no installer and no
+# in-app updater (docs/deployment.md): packaging/linux/deploy.sh installs a release instead.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    name: Build / ${{ matrix.arch }}
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: true
+      matrix:
+        arch: [aarch64, x86_64]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust toolchain and target
+        run: rustup target add ${{ matrix.arch }}-unknown-linux-musl
+      - name: Build
+        env:
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: rust-lld
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER: rust-lld
+        run: cargo build --locked --release --target ${{ matrix.arch }}-unknown-linux-musl --bin orin-backend
+      - name: Name and checksum
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          asset="orin-backend-${version}-linux-${{ matrix.arch }}-portable"
+          mkdir dist
+          cp "target/${{ matrix.arch }}-unknown-linux-musl/release/orin-backend" "dist/$asset"
+          cargo install b3sum --locked --version 1.8.7
+          (cd dist && b3sum "$asset" > "$asset.b3" && b3sum --check "$asset.b3")
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ matrix.arch }}
+          path: dist/*
+
+  draft:
+    name: Draft release
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          count=$(ls dist | wc -l)
+          [ "$count" -eq 4 ] || { echo "::error::expected 4 files, found $count"; exit 1; }
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --draft --title "$GITHUB_REF_NAME" --notes "See CHANGELOG.md."

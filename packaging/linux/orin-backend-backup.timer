@@ -1,0 +1,11 @@
+# Every night, at a random minute after 03:00.
+[Unit]
+Description=Nightly backup of the Orin account service's database
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+RandomizedDelaySec=30min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

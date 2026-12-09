@@ -1,0 +1,24 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/v1/accounts",
+    "body": {
+      "username": "Orin_User",
+      "password": "correct horse battery",
+      "device_name": "Laptop"
+    }
+  },
+  "response": {
+    "status": 201,
+    "body": {
+      "token": "<token>",
+      "recovery_code": "<recovery_code>",
+      "account": {
+        "username": "orin_user",
+        "display_name": null,
+        "created_at": "<timestamp>",
+        "picture_revision": null
+      }
+    }
+  }
+}

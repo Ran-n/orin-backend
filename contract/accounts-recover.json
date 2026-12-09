@@ -1,0 +1,25 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/v1/accounts/recover",
+    "body": {
+      "username": "ran",
+      "recovery_code": "<recovery_code>",
+      "new_password": "the new password",
+      "device_name": "Laptop"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "token": "<token>",
+      "recovery_code": "<recovery_code>",
+      "account": {
+        "username": "ran",
+        "display_name": null,
+        "created_at": "<timestamp>",
+        "picture_revision": null
+      }
+    }
+  }
+}

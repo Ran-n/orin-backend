@@ -1,0 +1,15 @@
+# A dump of the service's own database; a failed dump fails this unit, so `systemctl --failed` shows it.
+[Unit]
+Description=Back up the Orin account service's database
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=orin_backend
+Group=orin_backend
+ExecStart=/opt/orin-backend/backup.sh /var/backups/orin-backend
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/backups/orin-backend

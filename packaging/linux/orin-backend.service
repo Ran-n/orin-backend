@@ -1,0 +1,34 @@
+# The account service. Installed by deploy.sh as /etc/systemd/system/orin-backend.service.
+[Unit]
+Description=Orin account service
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=orin_backend
+Group=orin_backend
+# ORIN_BACKEND_* settings; readable only by root and this user (mode 0640, root:orin_backend).
+EnvironmentFile=/etc/orin-backend/env
+ExecStart=/opt/orin-backend/current/orin-backend
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+# A leak ends this service, never the neighbour.
+MemoryHigh=64M
+MemoryMax=96M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+CapabilityBoundingSet=
+LockPersonality=yes
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target

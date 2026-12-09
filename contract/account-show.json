@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/v1/account",
+    "token": "<token>"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "username": "ran",
+      "display_name": null,
+      "created_at": "<timestamp>",
+      "picture_revision": null
+    }
+  }
+}

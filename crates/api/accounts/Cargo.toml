@@ -1,0 +1,21 @@
+[package]
+name = "orin-backend-api-accounts"
+description = "The account routes: register, sign in and out, recover, change the password, delete"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+orin-backend-accounts.workspace = true
+orin-backend-api-shared.workspace = true
+axum.workspace = true
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true
