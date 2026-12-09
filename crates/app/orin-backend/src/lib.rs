@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/29 16:33:02.585151
-//+ Revised: 	2026/11/29 22:38:40.460981
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/29 16:33:02.585151
++ Revised: 	2026/12/10 00:03:45.072858
+*/
 
 //! The account service's composition root: settings, logging, wiring the stores and services into
 //! the routes, and running until stopped.
@@ -60,13 +60,15 @@ pub async fn run(config: Config) -> Result<(), String> {
         .migrate()
         .await
         .map_err(|error| format!("The migrations failed: {error}"))?;
+    // Before the port answers, so a stop sent at once is heard.
+    let stop = server::stop_signal();
     let listener = TcpListener::bind(config.listen)
         .await
         .map_err(|error| format!("Can't listen on {}: {error}", config.listen))?;
     let state = state(database.clone(), config.max_accounts, Arc::new(SystemClock))?;
     let purge = tokio::spawn(purge_sessions(database.clone()));
     tracing::info!(target: "orin_backend", listen = %config.listen, version = env!("CARGO_PKG_VERSION"), "listening");
-    let served = server::serve(listener, server::router(state), server::stop_signal()).await;
+    let served = server::serve(listener, server::router(state), stop).await;
     purge.abort();
     database.close().await;
     tracing::info!(target: "orin_backend", "stopped");

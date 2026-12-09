@@ -2,7 +2,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/11/30 04:43:46.321079
-#+ Revised: 	2026/11/30 04:43:46.321079
+#+ Revised: 	2026/12/10 00:03:45.001836
 # ------------------------------------------------------------------------------
 
 # Deploys a release of the account service to a Linux server, keeping the previous one to go back to.
@@ -121,7 +121,9 @@ on_server() {
         echo "deploy.sh: $release is running"
         return 0
     fi
-    [ -n "$previous" ] && [ "$previous" != "$release" ] || fail "$release didn't answer and there is no earlier release"
+    if [ -z "$previous" ] || [ "$previous" = "$release" ]; then
+        fail "$release didn't answer and there is no earlier release"
+    fi
     switch_to "$root" "$previous"
     $systemctl restart "$service"
     fail "$release didn't answer /healthz in time; rolled back to $previous"

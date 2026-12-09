@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/29 16:33:06.156045
-+ Revised: 	2026/12/09 23:52:08.355178
++ Revised: 	2026/12/10 00:04:34.547439
 -->
 
 
@@ -14,13 +14,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-09
+## [0.1.0] - 2026-12-10
 
 ### Added
 
 - Deployment scripts for a small Linux server: a hardened systemd unit with memory limits, nightly backups keeping 14, and a deploy that checks the signature and rolls back when the new release doesn't answer
 - Accounts have a display name, a profile picture and saved preferences
 - First version of the account service: register with a username and password, sign in and out on several devices, recover with a one-time recovery code, change the password, delete the account
+
+### Fixed
+
+- A stop signal (SIGTERM, Ctrl+C) sent as soon as the service answers now stops it cleanly; the service used to listen for it only after it had started serving, so such a stop killed it
+- The deploy script's rollback check reads as a plain if, so ShellCheck passes
 
 ### Changed
 
