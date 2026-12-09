@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/29 16:33:03.357248
-//+ Revised: 	2026/11/29 16:33:03.357248
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/29 16:33:03.357248
++ Revised: 	2026/12/09 21:40:44.091979
+*/
 
 //! The rate limits, through the routes.
 
@@ -51,7 +51,12 @@ async fn integration_an_address_has_twenty_failures() {
             .json(body)
             .send()
             .await;
-        assert_eq!(answer.status, StatusCode::UNAUTHORIZED);
+        assert_eq!(
+            answer.status,
+            StatusCode::UNAUTHORIZED,
+            "attempt {attempt}: {}",
+            answer.body
+        );
     }
     let answer = service.sign_in("someone", PASSWORD).await;
     assert_eq!(answer.status, StatusCode::TOO_MANY_REQUESTS);
