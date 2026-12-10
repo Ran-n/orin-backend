@@ -1,8 +1,8 @@
-[//]: # ( ---------------------------------------------------------------------- )
-[//]: # (+ Authors: 	Ran# <ran.hash@proton.me> )
-[//]: # (+ Created: 	2026/11/29 22:38:41.796381 )
-[//]: # (+ Revised: 	2026/11/29 22:38:41.796381 )
-[//]: # ( ---------------------------------------------------------------------- )
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/29 22:38:41.796381
++ Revised: 	2026/12/10 07:36:37.333153
+-->
 
 # Deploying the account service
 
@@ -13,8 +13,12 @@ no host names or addresses: the deploying person knows their own.
 
 A `v<version>` tag runs `.github/workflows/release.yml`: the checks, then static binaries for `aarch64` and `x86_64`
 (musl, so they don't depend on the server's C library), named `orin-backend-<version>-linux-<arch>-portable`, each
-with a BLAKE3 `.b3`, in a draft release. The maintainer signs each binary with Orin's release key (`orin-sign`, which
-writes the `.minisig`) and publishes the draft. `packaging/linux/release-key.pub` is that key's public half.
+with a BLAKE3 `.b3`, in a draft release. The maintainer signs each binary with Orin's release key, from Orin's
+checkout: `gpg --batch -q -d <key>.gpg | cargo run --bin orin-sign -- sign-other - <binary>...` writes each `.minisig`
+(its trusted comment starts `orin-file-v1`, which Orin's own updater never accepts), checks it with
+`minisign -Vm <binary> -p packaging/linux/release-key.pub`, then publishes the draft with the `.minisig` files and copies
+the release to GitLab and Codeberg (Codeberg's notes point to the others while its space is full).
+`packaging/linux/release-key.pub` is that key's public half.
 
 A server has no window, so there is no installer and no in-app updater (a departure from the build matrix every Orin
 app follows; ADR-006): `deploy.sh` does both jobs.
