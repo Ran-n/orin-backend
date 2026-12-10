@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/29 22:38:41.796381
-+ Revised: 	2026/12/10 07:36:37.333153
++ Revised: 	2026/12/10 14:11:32.012592
 -->
 
 # Deploying the account service
@@ -93,5 +93,21 @@ To publish it: add an ingress rule for the tunnel name, above the tunnel's catch
 `http://127.0.0.1:<port>`; validate and restart the tunnel; check that the other services still answer. Deploy the
 Worker and attach the custom domain. At the edge, rate-limit `/v1/sessions` and `/v1/accounts*` and turn off caching
 for `/v1/*`, on both names.
+
+## Checking a server
+
+Run these after setting up a server, and again after changing its database, tunnel or edge rules:
+
+- **Rollback:** deploy a signed release whose binary prints a version (`orin-backend <version>-rollback-check` for
+  `--version`) and exits otherwise. `deploy.sh` exits 1, says that release didn't answer and names the one it went
+  back to, and `/healthz` keeps answering. Then delete `releases/<version>-rollback-check` on the server.
+- **Database down:** stop PostgreSQL (`systemctl stop postgresql@17-main` on Debian 13). `/healthz` answers 503 locally
+  and through the public name. Start it again: `/healthz` answers 200 within a few seconds, and the service doesn't restart.
+- **Reboot:** after `systemctl reboot`, `orin-backend`, its backup timer, PostgreSQL and the tunnel are all active, and
+  `systemctl --failed` lists nothing.
+- **Edge rules:** 15 quick `POST /v1/sessions` calls through the public name get 429 once past the limit (10 in 10 s per
+  client), and a request 10 s later is answered again. A `/v1/` answer carries `CF-Cache-Status: DYNAMIC` (not cached).
+
+The first server passed all four on 2026-12-10 (back from a reboot in 88 s).
 
 The production server is a choice per deployment: `deploy.sh --host` takes any server set up as above.
