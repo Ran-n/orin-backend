@@ -2,7 +2,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/11/30 04:43:46.321079
-#+ Revised: 	2026/12/10 00:03:45.001836
+#+ Revised: 	2026/12/10 07:41:02.475168
 # ------------------------------------------------------------------------------
 
 # Deploys a release of the account service to a Linux server, keeping the previous one to go back to.
@@ -72,10 +72,11 @@ install_files() {
     done
 }
 
-# Points `current` at <release>, in one rename.
+# Points `current` at <target>, in one rename. sh functions share the caller's variables, so this
+# one keeps its own names: it runs again in on_server's rollback, which still reports `release`.
 switch_to() {
-    root=$1 release=$2
-    ln -sfn "releases/$release" "$root/opt/$service/current.new"
+    root=$1 target=$2
+    ln -sfn "releases/$target" "$root/opt/$service/current.new"
     mv -fT "$root/opt/$service/current.new" "$root/opt/$service/current"
 }
 

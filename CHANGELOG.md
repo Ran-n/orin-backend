@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/29 16:33:06.156045
-+ Revised: 	2026/12/10 07:36:37.364015
++ Revised: 	2026/12/10 07:41:19.862042
 -->
 
 
@@ -13,6 +13,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Fixed
+
+- A rolled-back deploy names the release that failed, not the one it went back to
 
 ### Changed
 

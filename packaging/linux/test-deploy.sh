@@ -2,7 +2,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/11/30 04:43:46.425261
-#+ Revised: 	2026/11/30 04:43:46.425261
+#+ Revised: 	2026/12/10 07:41:02.520683
 # ------------------------------------------------------------------------------
 
 # Tests deploy.sh --on-server in a scratch folder: an install, an upgrade, a rollback on a failing
@@ -50,10 +50,12 @@ ORIN_DEPLOY_HEALTH=true sh "$here/deploy.sh" --on-server "$(release 0.2.0)" >/de
 [ "$(current)" = "releases/0.2.0" ] || fail "the upgrade isn't current"
 [ -d "$ORIN_DEPLOY_ROOT/opt/orin-backend/releases/0.1.0" ] || fail "the previous release wasn't kept"
 
-if ORIN_DEPLOY_HEALTH=false sh "$here/deploy.sh" --on-server "$(release 0.3.0)" 2>/dev/null; then
+if ORIN_DEPLOY_HEALTH=false sh "$here/deploy.sh" --on-server "$(release 0.3.0)" 2>"$scratch/rollback.err"; then
     fail "a release that never answers was kept"
 fi
 [ "$(current)" = "releases/0.2.0" ] || fail "a failing release wasn't rolled back"
+grep -q "0.3.0 didn't answer /healthz in time; rolled back to 0.2.0" "$scratch/rollback.err" ||
+    fail "the rollback message doesn't name both releases: $(cat "$scratch/rollback.err")"
 
 if ORIN_DEPLOY_HEALTH=true sh "$here/deploy.sh" --on-server "$(release 0.4.0 other)" 2>/dev/null; then
     fail "a release signed with another key was installed"
