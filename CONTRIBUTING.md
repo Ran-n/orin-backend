@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/29 16:33:06.596028
-+ Revised: 	2026/12/23 23:15:05.600716
++ Revised: 	2026/12/24 01:03:42.623915
 -->
 
 
@@ -68,8 +68,7 @@ Do not include credentials, private configuration, or unrelated generated files.
 
 ## Code Style
 
-Run `cargo fmt --all` and `cargo clippy --workspace --all-targets -- -D warnings` before a pull request; CI runs both
-and fails on any warning. Clippy enforces these limits (`clippy.toml`):
+Run `bash packaging/ci.sh lint` (`cargo fmt` and Clippy) before a pull request; it fails on any warning. Clippy enforces these limits (`clippy.toml`):
 
 - A function has at most 40 code lines, at most 4 parameters, and no `bool` parameters.
 - A struct has at most 3 bools; nesting is at most 3 blocks deep inside a method.
@@ -91,7 +90,9 @@ ORIN_BACKEND_TEST_DATABASE_URL=postgres://postgres@localhost:55432/postgres carg
 pg_ctl -D /tmp/orin-pg stop
 ```
 
-`cargo coverage` runs the same tests under `cargo-llvm-cov` with the line gate CI enforces.
+`cargo coverage` runs the same tests under `cargo-llvm-cov` with the line gate. `bash packaging/ci.sh` runs the lint and
+that gate, and on Linux the checks of the deployment scripts: run it before every push to `main`. GitHub runs the same
+script for pull requests and releases, or by hand with `gh workflow run ci.yml --ref <branch>`.
 
 ---
 

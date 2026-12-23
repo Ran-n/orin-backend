@@ -1,8 +1,8 @@
 name: Rust checks
 
+# A push to main runs packaging/ci.sh on the maintainer's PC first. GitHub checks pull requests, releases (release.yml
+# calls this file) and any branch started by hand: gh workflow run ci.yml --ref <branch>
 on:
-  push:
-    branches: ['**']
   pull_request:
   workflow_dispatch:
   workflow_call:
@@ -35,16 +35,14 @@ jobs:
           persist-credentials: false
       - name: Install pinned Rust toolchain
         run: rustup show active-toolchain
-      - name: Format
-        run: cargo fmt --all -- --check
-      - name: Lint
-        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - name: Format and lint
+        run: bash packaging/ci.sh lint
       - name: Test
-        run: cargo test --locked --workspace
+        run: bash packaging/ci.sh test
       - name: Install coverage tool
         run: cargo install cargo-llvm-cov --version 0.9.1 --locked
       - name: Coverage gate
-        run: cargo coverage
+        run: bash packaging/ci.sh coverage
 
   scripts:
     name: Deployment scripts and units
@@ -58,15 +56,5 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes shellcheck minisign b3sum
-      - name: Shellcheck
-        run: shellcheck -s sh packaging/linux/*.sh
-      - name: Check the systemd units
-        run: |
-          sudo useradd --system --no-create-home orin_backend
-          sudo install -d /opt/orin-backend/current /etc/orin-backend
-          sudo install -m 0755 /bin/true /opt/orin-backend/current/orin-backend
-          sudo install -m 0755 packaging/linux/backup.sh /opt/orin-backend/backup.sh
-          sudo touch /etc/orin-backend/env
-          systemd-analyze verify packaging/linux/orin-backend.service packaging/linux/orin-backend-backup.service packaging/linux/orin-backend-backup.timer
-      - name: Test the deployment script
-        run: sh packaging/linux/test-deploy.sh
+      - name: Scripts and systemd units
+        run: bash packaging/ci.sh scripts
