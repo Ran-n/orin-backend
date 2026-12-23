@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/29 16:33:06.156045
-+ Revised: 	2026/12/10 14:11:32.207247
++ Revised: 	2026/12/23 23:15:05.870433
 -->
 
 
@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - The deployment guide lists the checks to run on a server: rollback, database down, reboot and the edge rules
+- The documentation names GitHub and GitLab only; the code and releases no longer go to Codeberg
 - The deployment guide names the signing command, `orin-sign sign-other`, and how to check a signature before publishing
 
 ## [0.1.0] - 2026-12-10

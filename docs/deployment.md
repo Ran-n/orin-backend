@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/29 22:38:41.796381
-+ Revised: 	2026/12/10 14:11:32.012592
++ Revised: 	2026/12/23 23:15:05.651533
 -->
 
 # Deploying the account service
@@ -17,7 +17,7 @@ with a BLAKE3 `.b3`, in a draft release. The maintainer signs each binary with O
 checkout: `gpg --batch -q -d <key>.gpg | cargo run --bin orin-sign -- sign-other - <binary>...` writes each `.minisig`
 (its trusted comment starts `orin-file-v1`, which Orin's own updater never accepts), checks it with
 `minisign -Vm <binary> -p packaging/linux/release-key.pub`, then publishes the draft with the `.minisig` files and copies
-the release to GitLab and Codeberg (Codeberg's notes point to the others while its space is full).
+the release to GitLab.
 `packaging/linux/release-key.pub` is that key's public half.
 
 A server has no window, so there is no installer and no in-app updater (a departure from the build matrix every Orin

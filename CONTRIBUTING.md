@@ -1,8 +1,8 @@
-[//]: # ( ---------------------------------------------------------------------- )
-[//]: # (+ Authors: 	Ran# <ran.hash@proton.me> )
-[//]: # (+ Created: 	2026/11/29 16:33:06.596028 )
-[//]: # (+ Revised: 	2026/11/29 16:33:06.596028 )
-[//]: # ( ---------------------------------------------------------------------- )
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/29 16:33:06.596028
++ Revised: 	2026/12/23 23:15:05.600716
+-->
 
 
 Thank you for your interest in contributing.
@@ -31,8 +31,8 @@ For conduct concerns or reports unsuitable for public discussion, contact the ma
 
 ## Reporting Bugs
 
-Open an issue on [GitHub](https://github.com/Ran-n/orin/issues), [GitLab](https://gitlab.com/Ran-n/orin/-/issues),
-or [Codeberg](https://codeberg.org/ran-n/orin/issues) containing:
+Open an issue on [GitHub](https://github.com/Ran-n/orin/issues) or [GitLab](https://gitlab.com/Ran-n/orin/-/issues)
+containing:
 
 - A clear, specific title
 - Steps to reproduce the problem
