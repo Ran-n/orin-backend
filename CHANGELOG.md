@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/29 16:33:06.156045
-+ Revised: 	2026/12/24 01:03:42.556534
++ Revised: 	2026/12/24 03:17:47.306843
 -->
 
 
@@ -14,12 +14,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Security
+
+- Updated `serde_json` to 1.0.157: a signed-in client could stop the service with one crafted preferences body (RUSTSEC-2026-0650); such a body now gets 400 `bad_request`
+
 ### Fixed
 
 - A rolled-back deploy names the release that failed, not the one it went back to
 
 ### Changed
 
+- The checks run `cargo audit`, so a dependency with a known vulnerability stops a push
+- Updated `serde` to 1.0.230, `sha2` to 0.11.3 and `pin-project-lite` to 0.2.19, because the versions used before were withdrawn from crates.io
 - The checks are one script, `packaging/ci.sh`, run on the PC before each push; GitHub runs it only for pull requests, releases and by hand
 - The deployment guide lists the checks to run on a server: rollback, database down, reboot and the edge rules
 - The documentation names GitHub and GitLab only; the code and releases no longer go to Codeberg

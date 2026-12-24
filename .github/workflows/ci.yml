@@ -44,6 +44,20 @@ jobs:
       - name: Coverage gate
         run: bash packaging/ci.sh coverage
 
+  audit:
+    name: Dependency advisories
+    if: github.ref_type != 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install dependency audit tool
+        run: cargo install cargo-audit --version 0.22.2 --locked
+      - name: Audit pinned dependencies
+        run: bash packaging/ci.sh audit
+
   scripts:
     name: Deployment scripts and units
     runs-on: ubuntu-24.04

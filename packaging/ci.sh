@@ -2,17 +2,18 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/23 23:21:56.542360
-#+ Revised: 	2026/12/24 01:03:42.693113
+#+ Revised: 	2026/12/24 03:17:47.199318
 # ------------------------------------------------------------------------------
 
 
 # The checks to run before every push to main: `bash packaging/ci.sh`. GitHub runs them for pull requests, releases and
-# by hand (.github/workflows/ci.yml), one job per part. Without a part: lint, coverage (which runs every test) and, on
-# Linux, scripts.
+# by hand (.github/workflows/ci.yml), one job per part. Without a part: lint, coverage (which runs every test), audit and,
+# on Linux, scripts.
 #
 #   lint      format, and Clippy with warnings as errors
 #   test      every test; needs ORIN_BACKEND_TEST_DATABASE_URL (CONTRIBUTING.md, "Tests")
 #   coverage  the same tests under cargo-llvm-cov with the line gate; needs that variable too
+#   audit     cargo audit: known vulnerabilities in Cargo.lock
 #   scripts   the deployment scripts and systemd units; Linux only, with shellcheck, minisign, b3sum and systemd
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -44,11 +45,13 @@ case "${1:-}" in
     lint) lint ;;
     test) cargo test --locked --workspace ;;
     coverage) cargo coverage ;;
+    audit) cargo audit ;;
     scripts) scripts ;;
     "")
         lint
         cargo coverage
+        cargo audit
         if [[ "$(uname -s)" == Linux ]]; then scripts; else echo "ci.sh: scripts not run here (Linux only)"; fi
         ;;
-    *) echo "usage: bash packaging/ci.sh [lint | test | coverage | scripts]" >&2; exit 2 ;;
+    *) echo "usage: bash packaging/ci.sh [lint | test | coverage | audit | scripts]" >&2; exit 2 ;;
 esac

@@ -1,8 +1,8 @@
-// -----------------------------------------------------------------------------
-//+ Authors: 	Ran# <ran.hash@proton.me>
-//+ Created: 	2026/11/29 22:38:40.755603
-//+ Revised: 	2026/11/29 22:38:40.755603
-// -----------------------------------------------------------------------------
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/11/29 22:38:40.755603
++ Revised: 	2026/12/24 03:17:47.350197
+*/
 
 //! Synced preferences: revisions, a stale save, clearing.
 
@@ -97,4 +97,30 @@ async fn integration_clearing_keeps_a_higher_revision() {
     assert_eq!(read.body, json!({"revision": 2, "document": null}));
     let stale = save(&service, &token, Some("1"), json!({"theme": "dark"})).await;
     assert_eq!(stale.status, StatusCode::PRECONDITION_FAILED);
+}
+
+/// serde_json caps nesting at 128, but text under its private raw-value key was once parsed with a fresh count, so a
+/// body within the size limit could overflow the stack (RUSTSEC-2026-0650). Two levels show it without overflowing.
+#[tokio::test]
+async fn regression_nesting_hidden_in_a_raw_value_is_refused() {
+    let service = Service::start().await;
+    let (token, _) = service.register("ran").await;
+    let mut hidden = "1".to_owned();
+    for _ in 0..2 {
+        let text = format!("{}{hidden}{}", "[".repeat(100), "]".repeat(100));
+        hidden = json!({"$serde_json::private::RawValue": text}).to_string();
+    }
+    let answer = service
+        .call(Method::PUT, "/v1/preferences")
+        .token(&token)
+        .header("if-match", "0")
+        .bytes("application/json", format!(r#"{{"k":{hidden}}}"#).into())
+        .send()
+        .await;
+    assert_eq!(
+        (answer.status, code(&answer)),
+        (StatusCode::BAD_REQUEST, "bad_request")
+    );
+    let read = service.get("/v1/preferences", &token).await;
+    assert_eq!(read.body, json!({"revision": 0, "document": null}));
 }

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/11/29 16:33:06.596028
-+ Revised: 	2026/12/24 01:03:42.623915
++ Revised: 	2026/12/24 03:17:47.269879
 -->
 
 
@@ -90,8 +90,9 @@ ORIN_BACKEND_TEST_DATABASE_URL=postgres://postgres@localhost:55432/postgres carg
 pg_ctl -D /tmp/orin-pg stop
 ```
 
-`cargo coverage` runs the same tests under `cargo-llvm-cov` with the line gate. `bash packaging/ci.sh` runs the lint and
-that gate, and on Linux the checks of the deployment scripts: run it before every push to `main`. GitHub runs the same
+`cargo coverage` runs the same tests under `cargo-llvm-cov` with the line gate. `bash packaging/ci.sh` runs the lint,
+that gate and `cargo audit` (known vulnerabilities in `Cargo.lock`; `cargo install cargo-audit --locked`), and on Linux
+the checks of the deployment scripts: run it before every push to `main`. GitHub runs the same
 script for pull requests and releases, or by hand with `gh workflow run ci.yml --ref <branch>`.
 
 ---
