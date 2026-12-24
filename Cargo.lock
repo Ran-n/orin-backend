@@ -1068,7 +1068,7 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "orin-backend"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "chrono",
@@ -1092,7 +1092,7 @@ dependencies = [
 
 [[package]]
 name = "orin-backend-accounts"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "blake3",
  "chrono",
@@ -1103,7 +1103,7 @@ dependencies = [
 
 [[package]]
 name = "orin-backend-api-accounts"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "chrono",
@@ -1116,7 +1116,7 @@ dependencies = [
 
 [[package]]
 name = "orin-backend-api-preferences"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "orin-backend-accounts",
@@ -1129,7 +1129,7 @@ dependencies = [
 
 [[package]]
 name = "orin-backend-api-profiles"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "orin-backend-accounts",
@@ -1142,7 +1142,7 @@ dependencies = [
 
 [[package]]
 name = "orin-backend-api-shared"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "chrono",
@@ -1159,7 +1159,7 @@ dependencies = [
 
 [[package]]
 name = "orin-backend-database"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "chrono",
  "orin-backend-accounts",
@@ -1173,7 +1173,7 @@ dependencies = [
 
 [[package]]
 name = "orin-backend-passwords"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argon2",
  "getrandom",
@@ -1184,7 +1184,7 @@ dependencies = [
 
 [[package]]
 name = "orin-backend-preferences"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "orin-backend-accounts",
  "proptest",
@@ -1194,7 +1194,7 @@ dependencies = [
 
 [[package]]
 name = "orin-backend-profiles"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "orin-backend-accounts",
  "png",
